@@ -1,81 +1,72 @@
-from flask import Flask, render_template_string, request
+from flask import Flask, render_template, request, redirect, url_for
 
 app = Flask(__name__)
 
+# Study spaces around MMU Cyberjaya with id and checked_in_count for check-in/out tracking
 STUDY_SPACES = [
     {
-    "name": "MMU Library",
-    "location": "Siti Hasmah Digital Library",
-    "facilities": "Power sockets, Air-cond, Wi-Fi",
-    "hours": "8:00 AM - 10:00 PM",
-},
-{  
-    "name": "MMU Learning Point",
-    "location": "Siti Hasmah Digital Library",
-    "facilities": "Power sockets, Air-cond, Wi-Fi",
-    "hours": "24/7",
-},
-{
-  "name": "Zus Coffee MMU Cyberjaya",
-  "location": "STAD / Student Centre, MMU Cyberjaya",
-  "facilities": "Coffee counter & pickup; specific details on power sockets, air-conditioning, and Wi-Fi ",
-  "hours": "7:00 AM - 9:40 PM (Mon-Sun)",
-},
-{
-  "name": "FCI Student Lounge",
-  "location": "Faculty of Computing & Informatics, MMU Cyberjaya",
-  "facilities": "power sockets, air-conditioning, Wi-Fi; wheelchair-accessible entrance and parking noted for the faculty",
-  "hours": "24/7"
-},
-{
-  "name": "FOM Student Lounge",
-  "location": "Faculty of Management, MMU Cyberjaya",
-  "facilities": "power sockets, air-conditioning, Wi-Fi",
-  "hours": "24/7"
-},
-{
-  "name": "FCM Student Lounge (Space Bar)",
-  "location": "Faculty of Creative Multimedia, MMU Cyberjaya",
-  "facilities": "power sockets, air-conditioning, Wi-Fi",
-  "hours": "24/7"
-}
+        "id": 1,
+        "name": "MMU Library",
+        "location": "Siti Hasmah Digital Library",
+        "facilities": "Power sockets, Air-cond, Wi-Fi",
+        "hours": "8:00 AM - 10:00 PM",
+        "checked_in_count": 0,
+    },
+    {
+        "id": 2,
+        "name": "MMU Learning Point",
+        "location": "Siti Hasmah Digital Library",
+        "facilities": "Power sockets, Air-cond, Wi-Fi",
+        "hours": "24/7",
+        "checked_in_count": 0,
+    },
+    {
+        "id": 3,
+        "name": "Zus Coffee MMU Cyberjaya",
+        "location": "STAD / Student Centre, MMU Cyberjaya",
+        "facilities": "Coffee counter & pickup; specific details on power sockets, air-conditioning, and Wi-Fi",
+        "hours": "7:00 AM - 9:40 PM (Mon-Sun)",
+        "checked_in_count": 0,
+    },
+    {
+        "id": 4,
+        "name": "FCI Student Lounge",
+        "location": "Faculty of Computing & Informatics, MMU Cyberjaya",
+        "facilities": "Power sockets, air-conditioning, Wi-Fi; wheelchair-accessible entrance and parking noted for the faculty",
+        "hours": "24/7",
+        "checked_in_count": 0,
+    },
+    {
+        "id": 5,
+        "name": "FOM Student Lounge",
+        "location": "Faculty of Management, MMU Cyberjaya",
+        "facilities": "Power sockets, air-conditioning, Wi-Fi",
+        "hours": "24/7",
+        "checked_in_count": 0,
+    },
+    {
+        "id": 6,
+        "name": "FCM Student Lounge (Space Bar)",
+        "location": "Faculty of Creative Multimedia, MMU Cyberjaya",
+        "facilities": "Power sockets, air-conditioning, Wi-Fi",
+        "hours": "24/7",
+        "checked_in_count": 0,
+    },
 ]
 
-HTML_PAGE = """
-<!DOCTYPE html>
-<html>
-<head>
-    <title>QuietZone - Study Space Directory</title>
-</head>
-<body>
-    <h1>QuietZone - Study Space Directory</h1>
-    <form method="GET">
-        <input type="text" name="q" placeholder="Search by name or location..." value="{{ query }}">
-        <button type="submit">Search</button>
-    </form>
-    <ul>
-    {% for space in spaces %}
-        <li>
-            <p><strong>Name:</strong> {{ space.name }}</p>
-            <p><strong>Location:</strong> {{ space.location }}</p>
-            <p><strong>Facilities:</strong> {{ space.facilities }}</p>
-            <p><strong>Hours:</strong> {{ space.hours }}</p>
-        </li>
-    {% else %}
-        <li>No matching study spaces found.</li>
-    {% endfor %}
-    </ul>
-</body>
-</html>
-"""
+def find_space(space_id):
+    # Find and return the study space dictionary matching space_id
+    for space in STUDY_SPACES:
+        if space["id"] == space_id:
+            return space
+    return None
+
 
 @app.route("/")
 def directory():
-    # Read what the user typed into the search box (default is empty string "")
     query = request.args.get("q", "").strip()
 
     if query:
-        # Keep only spaces where the search text matches name or location (case-insensitive)
         filtered = [
             s for s in STUDY_SPACES
             if query.lower() in s["name"].lower() or query.lower() in s["location"].lower()
@@ -83,7 +74,31 @@ def directory():
     else:
         filtered = STUDY_SPACES
 
-    return render_template_string(HTML_PAGE, spaces=filtered, query=query)
+    total_active = sum(s["checked_in_count"] for s in STUDY_SPACES)
+
+    return render_template(
+        "study_spaces.html",
+        spaces=filtered,
+        query=query,
+        active_count=total_active,
+    )
+
+
+@app.route("/check-in/<int:space_id>", methods=["POST"])
+def check_in(space_id):
+    space = find_space(space_id)
+    if space:
+        space["checked_in_count"] += 1
+    return redirect(url_for("directory"))
+
+
+@app.route("/check-out/<int:space_id>", methods=["POST"])
+def check_out(space_id):
+    space = find_space(space_id)
+    if space and space["checked_in_count"] > 0:
+        space["checked_in_count"] -= 1
+    return redirect(url_for("directory"))
+
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QuietZone - Study Space Directory</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; }
+        .space-card { border: 1px solid #ccc; padding: 12px; margin-bottom: 12px; border-radius: 6px; }
+        .badge { font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>QuietZone - Study Space Directory</h1>
+
+    <!-- Search form + button to return to the full directory -->
+    <form method="GET" action="/">
+        <input type="text" name="q" placeholder="Search by name or location..." value="{{ query }}">
+        <button type="submit">Search</button>
+        <a href="/"><button type="button">Show All Spaces</button></a>
+    </form>
+
+    <p class="badge">Active Check-Ins: {{ active_count }}</p>
+
+    {% for space in spaces %}
+    <div class="space-card">
+        <h3>{{ space.name }}</h3>
+        <p><strong>Location:</strong> {{ space.location }}</p>
+        <p><strong>Facilities:</strong> {{ space.facilities }}</p>
+        <p><strong>Hours:</strong> {{ space.hours }}</p>
+        <p><strong>Current Check-Ins:</strong> {{ space.checked_in_count }}</p>
+
+        <!-- Check-In and Check-Out buttons for each study space -->
+        <form method="POST" action="/check-in/{{ space.id }}" style="display:inline;">
+            <button type="submit">Check In</button>
+        </form>
+        <form method="POST" action="/check-out/{{ space.id }}" style="display:inline;">
+            <button type="submit">Check Out</button>
+        </form>
+    </div>
+    {% else %}
+    <p>No matching study spaces found.</p>
+    {% endfor %}
+</body>
+</html>
