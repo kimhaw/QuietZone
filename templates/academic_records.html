@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Academic Records</title>
+</head>
+<body>
+
+    <h1>Academic Records</h1>
+
+    <table border="1">
+        <tr>
+            <th>Subject Name</th>
+            <th>Record Type</th>
+            <th>Score</th>
+            <th>Weightage</th>
+            <th>Grade</th>
+            <th>Semester</th>
+        </tr>
+
+        {% for record in records %}
+        <tr>
+            <td>{{ record[1] }}</td>
+            <td>{{ record[2] }}</td>
+            <td>{{ record[3] }}</td>
+            <td>{{ record[4] }}</td>
+            <td>{{ record[5] }}</td>
+            <td>{{ record[6] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+    <a href="/">Back to Academic Form</a>
+
+</body>
+</html>

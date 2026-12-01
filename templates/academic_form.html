@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QuietZone Academic Records</title>
+</head>
+<body>
+
+    <h1>Academic Record Form</h1>
+
+    <form action="/submit" method="POST">
+
+        <label>Subject Name:</label>
+        <input type="text" name="subject_name" required>
+        <br><br>
+
+        <label>Record Type:</label>
+        <select name="record_type">
+            <option>Quiz</option>
+            <option>Test</option>
+            <option>Assignment</option>
+            <option>Final Exam</option>
+        </select>
+        <br><br>
+
+        <label>Score:</label>
+        <input type="number" name="score" min="0" max="100" step="0.01" required>
+        <br><br>
+
+        <label>Weightage (%):</label>
+        <input type="number" name="weightage" min="0" max="100" step="0.01" required>
+        <br><br>
+
+        <label>Grade:</label>
+        <input type="text" name="grade">
+        <br><br>
+
+        <label>Semester:</label>
+        <input type="text" name="semester" required>
+        <br><br>
+
+        <button type="submit">Save Record</button>
+
+        <br><br>
+
+<a href="/records">View Academic Records</a>
+
+    </form>
+
+</body>
+</html>
