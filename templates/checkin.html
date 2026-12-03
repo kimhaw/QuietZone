@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>QuietZone - Wellbeing Check-In</title>
+</head>
+<body>
+
+    <h1>QuietZone Wellbeing Check-In</h1>
+
+    <form action="/checkin" method="POST">
+        <p>
+            <label for="sleep_hours">Sleep Hours (last 24 hours):</label><br>
+            <input type="number" id="sleep_hours" name="sleep_hours" step="0.5" min="0" max="24" required>
+        </p>
+
+        <p>
+            <label for="stress">Stress Level (1 to 5):</label><br>
+            <select id="stress" name="stress" required>
+                <option value="">-- Choose --</option>
+                <option value="1">1 - Very Low</option>
+                <option value="2">2 - Low</option>
+                <option value="3">3 - Moderate</option>
+                <option value="4">4 - High</option>
+                <option value="5">5 - Very High</option>
+            </select>
+        </p>
+
+        <p>
+            <label for="mood">Mood / Workload (1 to 5):</label><br>
+            <select id="mood" name="mood" required>
+                <option value="">-- Choose --</option>
+                <option value="1">1 - Very Low</option>
+                <option value="2">2 - Low</option>
+                <option value="3">3 - Moderate</option>
+                <option value="4">4 - Good / High</option>
+                <option value="5">5 - Great / Very High</option>
+            </select>
+        </p>
+
+        <button type="submit">Submit Check-In</button>
+    </form>
+
+    <hr>
+
+    <h2>Recent Check-In History</h2>
+    <table border="1" cellpadding="6">
+        <tr>
+            <th>Time</th>
+            <th>Sleep (hrs)</th>
+            <th>Stress</th>
+            <th>Mood</th>
+            <th>Score</th>
+        </tr>
+        <tr>
+            <td>2026-12-03 08:30</td>
+            <td>7.5</td>
+            <td>2</td>
+            <td>4</td>
+            <td>89.0</td>
+        </tr>
+    </table>
+
+</body>
+</html>
