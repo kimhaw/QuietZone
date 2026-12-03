@@ -22,12 +22,21 @@ def create_table():
 
 
 def calculate_score(sleep_hours, stress, mood):
-    if sleep_hours > 8:
-        sleep_hours = 8
-    sleep_points = (sleep_hours / 8) * 40
+    # NSF & AASM guidelines recommend 7–9 hours of sleep for healthy adults.
+    # Optimal range (7–9 hrs) = full 40 points; <7 hrs scales up; >9 hrs deducts points.
+    if 7 <= sleep_hours <= 9:
+        sleep_points = 40
+    elif sleep_hours < 7:
+        sleep_points = (sleep_hours / 7) * 40
+    else:  # sleep_hours > 9
+        extra_hours = sleep_hours - 9
+        sleep_points = max(0, 40 - (extra_hours * 5))
+
     stress_points = ((6 - stress) / 5) * 30
     mood_points = (mood / 5) * 30
-    return round(sleep_points + stress_points + mood_points, 1)
+
+    total = sleep_points + stress_points + mood_points
+    return round(max(0, min(100, total)), 1)
 
 
 def save_checkin(sleep_hours, stress, mood):
@@ -58,5 +67,5 @@ def show_history():
 
 
 create_table()
-save_checkin(sleep_hours=7.5, stress=2, mood=4)
+save_checkin(sleep_hours=4, stress=3, mood=3)
 show_history()
