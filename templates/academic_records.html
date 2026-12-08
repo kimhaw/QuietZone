@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -15,6 +16,7 @@
             <th>Weightage</th>
             <th>Grade</th>
             <th>Semester</th>
+            <th>Action</th>
         </tr>
 
         {% for record in records %}
@@ -22,9 +24,17 @@
             <td>{{ record[1] }}</td>
             <td>{{ record[2] }}</td>
             <td>{{ record[3] }}</td>
+            <td>{{ record[6] }}</td>
             <td>{{ record[4] }}</td>
             <td>{{ record[5] }}</td>
-            <td>{{ record[6] }}</td>
+           <td>
+    <a href="/edit/{{ record[0] }}">Edit</a>
+
+    <form action="/delete/{{ record[0] }}" method="POST"
+          style="display:inline;">
+        <button type="submit">Delete</button>
+    </form>
+</td>
         </tr>
         {% endfor %}
     </table>
