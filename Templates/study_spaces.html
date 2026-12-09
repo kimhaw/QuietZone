@@ -5,7 +5,12 @@
     <style>
         body { font-family: Arial, sans-serif; margin: 24px; }
         .space-card { border: 1px solid #ccc; padding: 12px; margin-bottom: 12px; border-radius: 6px; }
+        .active-card { border-color: #2e7d32; background-color: #f4fbf5; }
         .badge { font-weight: bold; }
+        .msg { padding: 10px 12px; margin: 12px 0; border-radius: 6px; border: 1px solid #ccc; }
+        .msg-error { background-color: #fdecea; border-color: #e57373; color: #8e1c1c; }
+        .msg-success { background-color: #edf7ed; border-color: #81c784; color: #1b5e20; }
+        .msg-info { background-color: #e8f4fd; border-color: #64b5f6; color: #0d47a1; }
     </style>
 </head>
 <body>
@@ -20,20 +25,54 @@
 
     <p class="badge">Active Check-Ins: {{ active_count }}</p>
 
+    {% if current_space %}
+    <p class="badge">
+        Your Current Check-In: {{ current_space.name }} (Check out here before checking into another space)
+    </p>
+    {% else %}
+    <p>Your Current Check-In: None</p>
+    {% endif %}
+
+    <!-- Feedback / validation messages from Flask -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="msg msg-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
     {% for space in spaces %}
-    <div class="space-card">
-        <h3>{{ space.name }}</h3>
+    <div class="space-card {% if space.id == current_space_id %}active-card{% endif %}">
+        <h3>
+            {{ space.name }}
+            {% if space.id == current_space_id %}
+                <span>(Checked In Here)</span>
+            {% endif %}
+        </h3>
         <p><strong>Location:</strong> {{ space.location }}</p>
         <p><strong>Facilities:</strong> {{ space.facilities }}</p>
         <p><strong>Hours:</strong> {{ space.hours }}</p>
         <p><strong>Current Check-Ins:</strong> {{ space.checked_in_count }}</p>
+        <p><strong>Estimated Crowd Level:</strong> {{ space.crowd_level }}</p>
 
         <!-- Check-In and Check-Out buttons for each study space -->
         <form method="POST" action="/check-in/{{ space.id }}" style="display:inline;">
-            <button type="submit">Check In</button>
+            <button
+                type="submit"
+                {% if current_space_id is not none and current_space_id != space.id %}disabled{% endif %}
+            >
+                Check In
+            </button>
         </form>
+
         <form method="POST" action="/check-out/{{ space.id }}" style="display:inline;">
-            <button type="submit">Check Out</button>
+            <button
+                type="submit"
+                {% if current_space_id != space.id %}disabled{% endif %}
+            >
+                Check Out
+            </button>
         </form>
     </div>
     {% else %}

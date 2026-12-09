@@ -1,8 +1,9 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, session, flash
 
 app = Flask(__name__)
+# Required for Flask session and flash messages
+app.secret_key = "quietzone-dev-secret-key"
 
-# Study spaces around MMU Cyberjaya with id and checked_in_count for check-in/out tracking
 STUDY_SPACES = [
     {
         "id": 1,
@@ -54,17 +55,34 @@ STUDY_SPACES = [
     },
 ]
 
+
 def find_space(space_id):
-    # Find and return the study space dictionary matching space_id
     for space in STUDY_SPACES:
         if space["id"] == space_id:
             return space
     return None
 
 
+def get_crowd_level(count):
+    # Estimate crowd status from current active check-ins in that space
+    if count <= 2:
+        return "Quiet"
+    elif count <= 6:
+        return "Moderate"
+    return "Busy"
+
+
 @app.route("/")
 def directory():
     query = request.args.get("q", "").strip()
+    current_space_id = session.get("current_space_id")
+    current_space = find_space(current_space_id) if current_space_id is not None else None
+
+    # Clean up stale session state if count somehow reached 0
+    if current_space and current_space["checked_in_count"] <= 0:
+        session.pop("current_space_id", None)
+        current_space_id = None
+        current_space = None
 
     if query:
         filtered = [
@@ -74,29 +92,78 @@ def directory():
     else:
         filtered = STUDY_SPACES
 
+    spaces_with_crowd = [
+        {**s, "crowd_level": get_crowd_level(s["checked_in_count"])}
+        for s in filtered
+    ]
+
     total_active = sum(s["checked_in_count"] for s in STUDY_SPACES)
 
     return render_template(
         "study_spaces.html",
-        spaces=filtered,
+        spaces=spaces_with_crowd,
         query=query,
         active_count=total_active,
+        current_space_id=current_space_id,
+        current_space=current_space,
     )
 
 
 @app.route("/check-in/<int:space_id>", methods=["POST"])
 def check_in(space_id):
     space = find_space(space_id)
-    if space:
-        space["checked_in_count"] += 1
+    if not space:
+        flash("Study space not found.", "error")
+        return redirect(url_for("directory"))
+
+    current_space_id = session.get("current_space_id")
+
+    # Already checked into this exact space
+    if current_space_id == space_id:
+        flash(f"You are already checked in at {space['name']}.", "info")
+        return redirect(url_for("directory"))
+
+    # Already checked into another space -> block check-in until checked out
+    if current_space_id is not None:
+        active_space = find_space(current_space_id)
+        active_name = active_space["name"] if active_space else "another study space"
+        flash(
+            f"You are currently checked in at {active_name}. Please check out first before checking into {space['name']}.",
+            "error",
+        )
+        return redirect(url_for("directory"))
+
+    # Otherwise, check into this space
+    space["checked_in_count"] += 1
+    session["current_space_id"] = space_id
+    flash(f"Checked in to {space['name']}.", "success")
     return redirect(url_for("directory"))
 
 
 @app.route("/check-out/<int:space_id>", methods=["POST"])
 def check_out(space_id):
     space = find_space(space_id)
-    if space and space["checked_in_count"] > 0:
+    if not space:
+        flash("Study space not found.", "error")
+        return redirect(url_for("directory"))
+
+    current_space_id = session.get("current_space_id")
+
+    # Only allow checking out from the space the student is currently checked into
+    if current_space_id != space_id:
+        if current_space_id is not None:
+            active_space = find_space(current_space_id)
+            active_name = active_space["name"] if active_space else "another space"
+            flash(f"You are not checked in here—your active check-in is at {active_name}.", "error")
+        else:
+            flash(f"You are not checked in to {space['name']}.", "error")
+        return redirect(url_for("directory"))
+
+    if space["checked_in_count"] > 0:
         space["checked_in_count"] -= 1
+
+    session.pop("current_space_id", None)
+    flash(f"Checked out from {space['name']}. You can now check in to another space.", "success")
     return redirect(url_for("directory"))
 
 
