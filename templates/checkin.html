@@ -15,33 +15,29 @@
         </p>
 
         <p>
-            <label for="stress">Stress Level (1 to 5):</label><br>
-            <select id="stress" name="stress" required>
-                <option value="">-- Choose --</option>
+            <label for="stress">Stress Level (1 = Very Low, 5 = Very High):</label><br>
+            <select id="stress" name="stress">
                 <option value="1">1 - Very Low</option>
                 <option value="2">2 - Low</option>
-                <option value="3">3 - Moderate</option>
+                <option value="3" selected>3 - Moderate</option>
                 <option value="4">4 - High</option>
                 <option value="5">5 - Very High</option>
             </select>
         </p>
 
         <p>
-            <label for="mood">Mood / Workload (1 to 5):</label><br>
-            <select id="mood" name="mood" required>
-                <option value="">-- Choose --</option>
-                <option value="1">1 - Very Low</option>
-                <option value="2">2 - Low</option>
-                <option value="3">3 - Moderate</option>
-                <option value="4">4 - Good / High</option>
-                <option value="5">5 - Great / Very High</option>
+            <label for="mood">Mood / Workload Balance (1 = Very Poor, 5 = Great):</label><br>
+            <select id="mood" name="mood">
+                <option value="1">1 - Very Poor</option>
+                <option value="2">2 - Poor</option>
+                <option value="3" selected>3 - Okay</option>
+                <option value="4">4 - Good</option>
+                <option value="5">5 - Great</option>
             </select>
         </p>
 
         <button type="submit">Submit Check-In</button>
     </form>
-
-    <hr>
 
     <h2>Recent Check-In History</h2>
     <table border="1" cellpadding="6">
@@ -52,13 +48,15 @@
             <th>Mood</th>
             <th>Score</th>
         </tr>
+        {% for row in history %}
         <tr>
-            <td>2026-12-03 08:30</td>
-            <td>7.5</td>
-            <td>2</td>
-            <td>4</td>
-            <td>89.0</td>
+            <td>{{ row[0] }}</td>
+            <td>{{ row[1] }}</td>
+            <td>{{ row[2] }}</td>
+            <td>{{ row[3] }}</td>
+            <td>{{ row[4] }}</td>
         </tr>
+        {% endfor %}
     </table>
 
 </body>

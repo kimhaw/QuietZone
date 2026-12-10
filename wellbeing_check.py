@@ -66,6 +66,16 @@ def show_history():
         print(time_logged, "| Sleep:", sleep_hours, "| Stress:", stress, "| Mood:", mood, "| Score:", score)
 
 
-create_table()
-save_checkin(sleep_hours=4, stress=3, mood=3)
-show_history()
+def get_history():
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("SELECT time_logged, sleep_hours, stress, mood, score FROM checkins")
+    rows = cursor.fetchall()
+    conn.close()
+    return rows
+
+
+if __name__ == "__main__":
+    create_table()
+    save_checkin(sleep_hours=11, stress=1, mood=5)
+    show_history()
