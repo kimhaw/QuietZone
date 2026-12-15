@@ -4,11 +4,15 @@ import sqlite3
 
 app = Flask(__name__)
 
+
+# Home page
 @app.route("/")
 def home():
     return render_template("academic_form.html")
 
-@app.route("/records")
+
+# View academic records
+@app.route("/academic_records")
 def show_records():
     conn = sqlite3.connect("quietzone.db")
     cursor = conn.cursor()
@@ -20,6 +24,8 @@ def show_records():
 
     return render_template("academic_records.html", records=records)
 
+
+# Save new academic record
 @app.route("/submit", methods=["POST"])
 def submit():
     subject = request.form["subject_name"]
@@ -50,6 +56,7 @@ def submit():
     return "Academic record saved successfully!"
 
 
+# Edit academic record
 @app.route("/edit/<int:id>", methods=["GET", "POST"])
 def edit_record(id):
     conn = sqlite3.connect("quietzone.db")
@@ -90,6 +97,8 @@ def edit_record(id):
 
     return render_template("edit_record.html", record=record)
 
+
+# Delete academic record
 @app.route("/delete/<int:id>", methods=["POST"])
 def delete_record(id):
     conn = sqlite3.connect("quietzone.db")
@@ -105,5 +114,121 @@ def delete_record(id):
 
     return redirect(url_for("show_records"))
 
+
+# Show Calculator page
+@app.route("/calculator")
+def calculator():
+    return render_template("calculator.html")
+
+
+# Calculate required Final Exam score
+@app.route("/calculate", methods=["POST"])
+def calculate():
+
+    # Get optional Quiz information
+    quiz_score_text = request.form.get("quiz_score", "").strip()
+    quiz_weightage_text = request.form.get("quiz_weightage", "").strip()
+
+    # Get optional Test information
+    test_score_text = request.form.get("test_score", "").strip()
+    test_weightage_text = request.form.get("test_weightage", "").strip()
+
+    # Get optional Assignment information
+    assignment_score_text = request.form.get("assignment_score", "").strip()
+    assignment_weightage_text = request.form.get("assignment_weightage", "").strip()
+
+    # Check Quiz information
+    if quiz_score_text == "" and quiz_weightage_text == "":
+        quiz_score = 0
+        quiz_weightage = 0
+    elif quiz_score_text == "" or quiz_weightage_text == "":
+        return "Please enter both Quiz score and weightage."
+    else:
+        quiz_score = float(quiz_score_text)
+        quiz_weightage = float(quiz_weightage_text)
+
+    # Check Test information
+    if test_score_text == "" and test_weightage_text == "":
+        test_score = 0
+        test_weightage = 0
+    elif test_score_text == "" or test_weightage_text == "":
+        return "Please enter both Test score and weightage."
+    else:
+        test_score = float(test_score_text)
+        test_weightage = float(test_weightage_text)
+
+    # Check Assignment information
+    if assignment_score_text == "" and assignment_weightage_text == "":
+        assignment_score = 0
+        assignment_weightage = 0
+    elif assignment_score_text == "" or assignment_weightage_text == "":
+        return "Please enter both Assignment score and weightage."
+    else:
+        assignment_score = float(assignment_score_text)
+        assignment_weightage = float(assignment_weightage_text)
+
+    # Get required information
+    final_weightage = float(request.form["final_weightage"])
+    target_score = float(request.form["target_score"])
+
+    # Check scores
+    if quiz_score < 0 or quiz_score > quiz_weightage:
+        return "Error: Quiz score cannot exceed its weightage."
+
+    if test_score < 0 or test_score > test_weightage:
+        return "Error: Test score cannot exceed its weightage."
+
+    if assignment_score < 0 or assignment_score > assignment_weightage:
+        return "Error: Assignment score cannot exceed its weightage."
+
+    # Check weightages
+    weightages = [
+        quiz_weightage,
+        test_weightage,
+        assignment_weightage,
+        final_weightage
+    ]
+
+    for weightage in weightages:
+        if weightage < 0 or weightage > 100:
+            return "Error: Weightages must be between 0 and 100."
+
+    if target_score < 0 or target_score > 100:
+        return "Error: Target score must be between 0 and 100."
+
+    # Check total weightage
+    total_weightage = sum(weightages)
+
+    if abs(total_weightage - 100) > 0.01:
+        return "Error: Total weightage must equal 100%."
+
+    if final_weightage <= 0:
+        return "Error: Final Exam weightage must be greater than 0."
+
+    # Calculate current overall score
+    current_score = (
+        quiz_score +
+        test_score +
+        assignment_score
+    )
+
+    # Calculate required Final Exam score
+    required_score = target_score - current_score
+
+    # Check if target score is possible
+    if required_score > final_weightage:
+        return "Your target score is not achievable."
+
+    if required_score < 0:
+        required_score = 0
+
+    return render_template(
+        "calculator_result.html",
+        required_score=round(required_score, 2),
+        target_score=target_score
+    )
+
+
 if __name__ == "__main__":
     app.run(debug=True, port=5001)
+

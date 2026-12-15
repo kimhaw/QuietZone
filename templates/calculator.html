@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Final Exam Score Calculator</title>
+</head>
+<body>
+
+    <h1>Final Exam Score Calculator</h1>
+
+    <form action="/calculate" method="POST">
+
+        <h3>Quiz (Optional)</h3>
+        Score:
+        <input type="number" name="quiz_score" min="0" step="0.01">
+        Weightage (%):
+        <input type="number" name="quiz_weightage" min="0" max="100" step="0.01">
+
+        <h3>Test (Optional)</h3>
+        Score:
+        <input type="number" name="test_score" min="0" step="0.01">
+        Weightage (%):
+        <input type="number" name="test_weightage" min="0" max="100" step="0.01">
+
+        <h3>Assignment (Optional)</h3>
+        Score:
+        <input type="number" name="assignment_score" min="0" step="0.01">
+        Weightage (%):
+        <input type="number" name="assignment_weightage" min="0" max="100" step="0.01">
+
+        <h3>Final Exam</h3>
+        Weightage (%):
+        <input type="number" name="final_weightage" min="0" max="100" step="0.01" required>
+
+        <h3>Target Overall Score</h3>
+        <input type="number" name="target_score" min="0" max="100" step="0.01" required>
+
+        <br><br>
+        <button type="submit">Calculate</button>
+
+    </form>
+
+    <br>
+    <a href="/academic_records">View Academic Records</a>
+
+</body>
+</html>
+
