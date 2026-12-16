@@ -4,6 +4,7 @@ app = Flask(__name__)
 # Required for Flask session and flash messages
 app.secret_key = "quietzone-dev-secret-key"
 
+# Study spaces around MMU Cyberjaya with seat capacity and check-in tracking
 STUDY_SPACES = [
     {
         "id": 1,
@@ -11,6 +12,7 @@ STUDY_SPACES = [
         "location": "Siti Hasmah Digital Library",
         "facilities": "Power sockets, Air-cond, Wi-Fi",
         "hours": "8:00 AM - 10:00 PM",
+        "capacity": 300,
         "checked_in_count": 0,
     },
     {
@@ -19,6 +21,7 @@ STUDY_SPACES = [
         "location": "Siti Hasmah Digital Library",
         "facilities": "Power sockets, Air-cond, Wi-Fi",
         "hours": "24/7",
+        "capacity": 150,
         "checked_in_count": 0,
     },
     {
@@ -27,6 +30,7 @@ STUDY_SPACES = [
         "location": "STAD / Student Centre, MMU Cyberjaya",
         "facilities": "Coffee counter & pickup; specific details on power sockets, air-conditioning, and Wi-Fi",
         "hours": "7:00 AM - 9:40 PM (Mon-Sun)",
+        "capacity": 40,
         "checked_in_count": 0,
     },
     {
@@ -35,6 +39,7 @@ STUDY_SPACES = [
         "location": "Faculty of Computing & Informatics, MMU Cyberjaya",
         "facilities": "Power sockets, air-conditioning, Wi-Fi; wheelchair-accessible entrance and parking noted for the faculty",
         "hours": "24/7",
+        "capacity": 30,
         "checked_in_count": 0,
     },
     {
@@ -43,6 +48,7 @@ STUDY_SPACES = [
         "location": "Faculty of Management, MMU Cyberjaya",
         "facilities": "Power sockets, air-conditioning, Wi-Fi",
         "hours": "24/7",
+        "capacity": 20,
         "checked_in_count": 0,
     },
     {
@@ -51,6 +57,7 @@ STUDY_SPACES = [
         "location": "Faculty of Creative Multimedia, MMU Cyberjaya",
         "facilities": "Power sockets, air-conditioning, Wi-Fi",
         "hours": "24/7",
+        "capacity": 20,
         "checked_in_count": 0,
     },
 ]
@@ -63,11 +70,18 @@ def find_space(space_id):
     return None
 
 
-def get_crowd_level(count):
-    # Estimate crowd status from current active check-ins in that space
-    if count <= 2:
+def get_free_seats(space):
+    return max(0, space["capacity"] - space["checked_in_count"])
+
+
+def get_crowd_level(checked_in_count, capacity):
+    # Estimate crowd status relative to how many seats the space has
+    if capacity <= 0:
         return "Quiet"
-    elif count <= 6:
+    occupancy_ratio = checked_in_count / capacity
+    if occupancy_ratio < 0.5:
+        return "Quiet"
+    elif occupancy_ratio < 0.8:
         return "Moderate"
     return "Busy"
 
@@ -85,25 +99,39 @@ def directory():
         current_space = None
 
     if query:
+        q_lower = query.lower()
         filtered = [
             s for s in STUDY_SPACES
-            if query.lower() in s["name"].lower() or query.lower() in s["location"].lower()
+            if (
+                q_lower in s["name"].lower()
+                or q_lower in s["location"].lower()
+                or q_lower in s["facilities"].lower()
+                or q_lower in s["hours"].lower()
+            )
         ]
     else:
         filtered = STUDY_SPACES
 
-    spaces_with_crowd = [
-        {**s, "crowd_level": get_crowd_level(s["checked_in_count"])}
+    spaces_enriched = [
+        {
+            **s,
+            "free_seats": get_free_seats(s),
+            "crowd_level": get_crowd_level(s["checked_in_count"], s["capacity"]),
+        }
         for s in filtered
     ]
 
     total_active = sum(s["checked_in_count"] for s in STUDY_SPACES)
+    total_capacity = sum(s["capacity"] for s in STUDY_SPACES)
+    total_free_seats = sum(get_free_seats(s) for s in STUDY_SPACES)
 
     return render_template(
         "study_spaces.html",
-        spaces=spaces_with_crowd,
+        spaces=spaces_enriched,
         query=query,
         active_count=total_active,
+        total_capacity=total_capacity,
+        total_free_seats=total_free_seats,
         current_space_id=current_space_id,
         current_space=current_space,
     )
@@ -131,6 +159,11 @@ def check_in(space_id):
             f"You are currently checked in at {active_name}. Please check out first before checking into {space['name']}.",
             "error",
         )
+        return redirect(url_for("directory"))
+
+    # Block check-in if the space has no free seats left
+    if get_free_seats(space) <= 0:
+        flash(f"{space['name']} is currently full (0 free seats).", "error")
         return redirect(url_for("directory"))
 
     # Otherwise, check into this space
