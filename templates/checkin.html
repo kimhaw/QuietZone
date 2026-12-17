@@ -7,7 +7,9 @@
 <body>
 
     <h1>QuietZone Wellbeing Check-In</h1>
-
+{% if error %}
+    <p><strong>Error:</strong> {{ error }}</p>
+    {% endif %}
     <form action="/checkin" method="POST">
         <p>
             <label for="sleep_hours">Sleep Hours (last 24 hours):</label><br>
@@ -40,24 +42,38 @@
     </form>
 
     <h2>Recent Check-In History</h2>
+    {% if history %}
     <table border="1" cellpadding="6">
-        <tr>
-            <th>Time</th>
-            <th>Sleep (hrs)</th>
-            <th>Stress</th>
-            <th>Mood</th>
-            <th>Score</th>
-        </tr>
-        {% for row in history %}
-        <tr>
-            <td>{{ row[0] }}</td>
-            <td>{{ row[1] }}</td>
-            <td>{{ row[2] }}</td>
-            <td>{{ row[3] }}</td>
-            <td>{{ row[4] }}</td>
-        </tr>
-        {% endfor %}
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Sleep (hrs)</th>
+                <th>Stress</th>
+                <th>Mood</th>
+                <th>Score</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in history %}
+            <tr>
+                <td>{{ row[0] }}</td>
+                <td>{{ row[1] }}</td>
+                <td>{{ row[2] }}</td>
+                <td>{{ row[3] }}</td>
+                <td>{{ row[4] }}</td>
+                <td>
+                    <form action="/delete/{{ row[5] }}" method="POST">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
+    {% else %}
+    <p>No check-ins recorded yet.</p>
+    {% endif %}
 
 </body>
 </html>

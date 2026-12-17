@@ -69,11 +69,16 @@ def show_history():
 def get_history():
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
-    cursor.execute("SELECT time_logged, sleep_hours, stress, mood, score FROM checkins")
+    cursor.execute("SELECT time_logged, sleep_hours, stress, mood, score, id FROM checkins")
     rows = cursor.fetchall()
     conn.close()
     return rows
-
+def delete_checkin(checkin_id):
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM checkins WHERE id = ?", (checkin_id,))
+    conn.commit()
+    conn.close()
 
 if __name__ == "__main__":
     create_table()
