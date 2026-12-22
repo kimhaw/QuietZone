@@ -223,11 +223,37 @@ def calculate():
         required_score = 0
 
     return render_template(
-        "calculator_result.html",
-        required_score=round(required_score, 2),
-        target_score=target_score
-    )
+    "calculator_result.html",
+    required_score=round(required_score, 2),
+    target_score=target_score,
+    final_weightage=final_weightage
+)
 
+# What-if Calculator
+@app.route("/what_if", methods=["POST"])
+def what_if():
+
+    current_score = float(request.form["current_score"])
+    final_weightage = float(request.form["final_weightage"])
+    final_score = float(request.form["final_score"])
+
+    # Check scores
+    if current_score < 0 or current_score > 100:
+        return "Error: Current score must be between 0 and 100."
+
+    if final_weightage <= 0 or final_weightage > 100:
+        return "Error: Final Exam weightage must be between 0 and 100."
+
+    if final_score < 0 or final_score > final_weightage:
+        return "Error: Final Exam score cannot exceed its weightage."
+
+    # Calculate overall score
+    overall_score = current_score + final_score
+
+    return render_template(
+    "calculator_result.html",
+    overall_score=round(overall_score, 2)
+)
 
 if __name__ == "__main__":
     app.run(debug=True, port=5001)
