@@ -1,5 +1,5 @@
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 
 DB_NAME = "quietzone_wellbeing.db"
 
@@ -22,13 +22,11 @@ def create_table():
 
 
 def calculate_score(sleep_hours, stress, mood):
-    # NSF & AASM guidelines recommend 7–9 hours of sleep for healthy adults.
-    # Optimal range (7–9 hrs) = full 40 points; <7 hrs scales up; >9 hrs deducts points.
     if 7 <= sleep_hours <= 9:
         sleep_points = 40
     elif sleep_hours < 7:
         sleep_points = (sleep_hours / 7) * 40
-    else:  # sleep_hours > 9
+    else:
         extra_hours = sleep_hours - 9
         sleep_points = max(0, 40 - (extra_hours * 5))
 
@@ -73,12 +71,36 @@ def get_history():
     rows = cursor.fetchall()
     conn.close()
     return rows
+
+
+def get_last_7_days():
+    history = get_history()
+    latest_by_day = {}
+
+    for row in history:
+        day_str = str(row[0])[:10]
+        latest_by_day[day_str] = row[4]
+
+    today = datetime.now().date()
+    bars = []
+
+    for i in range(6, -1, -1):
+        d = today - timedelta(days=i)
+        key = d.isoformat()
+        label = d.strftime("%a")
+        score = latest_by_day.get(key, 0)
+        bars.append((label, score))
+
+    return bars
+
+
 def delete_checkin(checkin_id):
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
     cursor.execute("DELETE FROM checkins WHERE id = ?", (checkin_id,))
     conn.commit()
     conn.close()
+
 
 if __name__ == "__main__":
     create_table()

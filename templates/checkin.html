@@ -7,9 +7,10 @@
 <body>
 
     <h1>QuietZone Wellbeing Check-In</h1>
-{% if error %}
+    {% if error %}
     <p><strong>Error:</strong> {{ error }}</p>
     {% endif %}
+
     <form action="/checkin" method="POST">
         <p>
             <label for="sleep_hours">Sleep Hours (last 24 hours):</label><br>
@@ -40,6 +41,17 @@
 
         <button type="submit">Submit Check-In</button>
     </form>
+
+    <h3>7-Day Wellbeing Progress</h3>
+    <div style="display: flex; align-items: flex-end; gap: 12px; height: 180px; padding: 12px; border: 1px solid #ccc;">
+        {% for label, score in weekly_bars %}
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end;">
+            <span style="font-size: 12px;">{{ score }}</span>
+            <div style="width: 100%; height: {{ score }}%; min-height: 2px; background: #4a90e2;"></div>
+            <span style="font-size: 12px; margin-top: 6px;">{{ label }}</span>
+        </div>
+        {% endfor %}
+    </div>
 
     <h2>Recent Check-In History</h2>
     {% if history %}
