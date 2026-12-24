@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>QuietZone - Study Space Directory</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 960px; margin: 24px auto; padding: 0 16px; background: #f8fafc; color: #1e293b; }
+        .header-banner, .summary-bar, .space-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+        .header-banner img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px; margin-bottom: 10px; }
+        .search-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+        .search-bar input { flex: 1; min-width: 220px; padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 6px; }
+        button { padding: 8px 14px; border: 1px solid #475569; border-radius: 6px; background: #fff; cursor: pointer; font-weight: bold; }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
+        .space-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+        .active-card { border-color: #2e7d32; background: #f4fbf5; }
+        .msg { padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #ccc; }
+        .msg-error { background: #fdecea; color: #8e1c1c; }
+        .msg-success { background: #edf7ed; color: #1b5e20; }
+        .msg-info { background: #e8f4fd; color: #0d47a1; }
+    </style>
+</head>
+<body>
+    <div class="header-banner">
+        <img src="{{ url_for('static', filename='images/quietzone_directory_banner.png') }}" alt="QuietZone Banner" onerror="this.style.display='none';">
+        <h1>QuietZone - Study Space Directory</h1>
+        <p>
+            <a href="{{ url_for('home') }}">Back to Main Page</a>
+            {% if user_name %}
+                | Signed in as <strong>{{ user_name }}</strong>
+                <form method="POST" action="{{ url_for('logout') }}" style="display:inline; margin-left: 8px;">
+                    <button type="submit">Log Out</button>
+                </form>
+            {% endif %}
+        </p>
+    </div>
+
+    <form class="search-bar" method="GET" action="{{ url_for('directory') }}">
+        <input type="text" name="q" placeholder="Search name, location, facilities, or hours..." value="{{ query }}">
+        <button type="submit">Search</button>
+        <a href="{{ url_for('directory') }}"><button type="button">Show All Spaces</button></a>
+    </form>
+
+    <div class="summary-bar">
+        <p><strong>Active Check-Ins:</strong> {{ active_count }} | <strong>Total Free Seats:</strong> {{ total_free_seats }} / {{ total_capacity }}</p>
+        {% if current_space %}
+            <p><strong>Your Current Check-In:</strong> {{ current_space.name }}</p>
+        {% else %}
+            <p>Your Current Check-In: None</p>
+        {% endif %}
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="msg msg-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="space-grid">
+        {% for space in spaces %}
+        <div class="space-card {% if space.id == current_space_id %}active-card{% endif %}">
+            <h3>{{ space.name }} {% if space.id == current_space_id %}(Checked In Here){% endif %}</h3>
+            <p><strong>Location:</strong> {{ space.location }}</p>
+            <p><strong>Facilities:</strong> {{ space.facilities }}</p>
+            <p><strong>Hours:</strong> {{ space.hours }}</p>
+            <p><strong>Checked-In:</strong> {{ space.checked_in_count }} / {{ space.capacity }}</p>
+            <p><strong>Free Seats:</strong> {{ space.free_seats }}</p>
+            <p><strong>Crowd Level:</strong> {{ space.crowd_level }}</p>
+
+            <form method="POST" action="{{ url_for('check_in', space_id=space.id) }}" style="display:inline;">
+                <button type="submit" {% if not space.can_check_in %}disabled{% endif %}>Check In</button>
+            </form>
+            <form method="POST" action="{{ url_for('check_out', space_id=space.id) }}" style="display:inline;">
+                <button type="submit" {% if not space.can_check_out %}disabled{% endif %}>Check Out</button>
+            </form>
+        </div>
+        {% else %}
+        <p>No matching study spaces found.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
