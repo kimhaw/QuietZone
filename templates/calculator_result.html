@@ -5,30 +5,36 @@
 </head>
 <body>
 
-    {% if required_score is defined %}
+    <h1>Target Grade Calculator Result</h1>
 
-        <h1>Final Exam Score Result</h1>
+    <h3>Your Assessment Scores:</h3>
 
-        <h3>Your Target Overall Score:</h3>
-        <p>{{ target_score }}%</p>
+    <p>Quiz: {{ quiz_score }} / {{ quiz_weightage }}</p>
 
-        <h3>Required Final Exam Score:</h3>
-        <h2>{{ required_score }} / {{ final_weightage }}</h2>
+    <p>Test: {{ test_score }} / {{ test_weightage }}</p>
 
-        <p>This is the score you need in your Final Exam.</p>
+    <p>Assignment: {{ assignment_score }} / {{ assignment_weightage }}</p>
 
-    {% else %}
+    <p>Final Exam Weightage: {{ final_weightage }}</p>
 
-        <h1>What-if Calculator Result</h1>
+    <hr>
 
-        <h3>Your Estimated Overall Score:</h3>
-        <h2>{{ overall_score }} / 100</h2>
+    <h3>Your Target Grade:</h3>
+    <h2>{{ target_grade }}</h2>
 
-        <p>This is your estimated overall score.</p>
+    <h3>Minimum Overall Marks:</h3>
+    <p>{{ target_marks }}</p>
 
-    {% endif %}
+    <h3>Required Final Exam Score:</h3>
+    <h2>{{ required_score }} / {{ final_weightage }}</h2>
+
+    <p>
+        This is the score you need in your Final Exam
+        to achieve your target grade.
+    </p>
 
     <br>
+
     <a href="/calculator">Back to Calculator</a>
 
 </body>

@@ -1,7 +1,5 @@
-
 from flask import Flask, render_template, request, redirect, url_for
 import sqlite3
-
 app = Flask(__name__)
 
 
@@ -121,7 +119,7 @@ def calculator():
     return render_template("calculator.html")
 
 
-# Calculate required Final Exam score
+# Calculate required Final Exam score based on Target Grade
 @app.route("/calculate", methods=["POST"])
 def calculate():
 
@@ -167,9 +165,30 @@ def calculate():
         assignment_score = float(assignment_score_text)
         assignment_weightage = float(assignment_weightage_text)
 
-    # Get required information
+    # Get Final Exam weightage and Target Grade
     final_weightage = float(request.form["final_weightage"])
-    target_score = float(request.form["target_score"])
+    target_grade = request.form.get("target_grade")
+
+    # MMU Grade minimum marks
+    grade_marks = {
+        "A+": 90,
+        "A": 80,
+        "A-": 75,
+        "B+": 70,
+        "B": 64,
+        "B-": 60,
+        "C+": 55,
+        "C": 50,
+        "C-": 47,
+        "D+": 44,
+        "D": 40
+    }
+
+    # Check Target Grade
+    if target_grade not in grade_marks:
+        return "Please select a valid Target Grade."
+
+    target_marks = grade_marks[target_grade]
 
     # Check scores
     if quiz_score < 0 or quiz_score > quiz_weightage:
@@ -193,8 +212,8 @@ def calculate():
         if weightage < 0 or weightage > 100:
             return "Error: Weightages must be between 0 and 100."
 
-    if target_score < 0 or target_score > 100:
-        return "Error: Target score must be between 0 and 100."
+    if final_weightage <= 0:
+        return "Error: Final Exam weightage must be greater than 0."
 
     # Check total weightage
     total_weightage = sum(weightages)
@@ -202,10 +221,7 @@ def calculate():
     if abs(total_weightage - 100) > 0.01:
         return "Error: Total weightage must equal 100%."
 
-    if final_weightage <= 0:
-        return "Error: Final Exam weightage must be greater than 0."
-
-    # Calculate current overall score
+    # Calculate current score
     current_score = (
         quiz_score +
         test_score +
@@ -213,47 +229,29 @@ def calculate():
     )
 
     # Calculate required Final Exam score
-    required_score = target_score - current_score
+    required_score = target_marks - current_score
 
-    # Check if target score is possible
+    # Check if Target Grade is achievable
     if required_score > final_weightage:
-        return "Your target score is not achievable."
+        return "Your Target Grade is not achievable."
 
     if required_score < 0:
         required_score = 0
 
     return render_template(
     "calculator_result.html",
+    quiz_score=quiz_score,
+    quiz_weightage=quiz_weightage,
+    test_score=test_score,
+    test_weightage=test_weightage,
+    assignment_score=assignment_score,
+    assignment_weightage=assignment_weightage,
     required_score=round(required_score, 2),
-    target_score=target_score,
+    target_grade=target_grade,
+    target_marks=target_marks,
     final_weightage=final_weightage
 )
 
-# What-if Calculator
-@app.route("/what_if", methods=["POST"])
-def what_if():
-
-    current_score = float(request.form["current_score"])
-    final_weightage = float(request.form["final_weightage"])
-    final_score = float(request.form["final_score"])
-
-    # Check scores
-    if current_score < 0 or current_score > 100:
-        return "Error: Current score must be between 0 and 100."
-
-    if final_weightage <= 0 or final_weightage > 100:
-        return "Error: Final Exam weightage must be between 0 and 100."
-
-    if final_score < 0 or final_score > final_weightage:
-        return "Error: Final Exam score cannot exceed its weightage."
-
-    # Calculate overall score
-    overall_score = current_score + final_score
-
-    return render_template(
-    "calculator_result.html",
-    overall_score=round(overall_score, 2)
-)
 
 if __name__ == "__main__":
     app.run(debug=True, port=5001)
