@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Wellbeing Records</title>
+</head>
+<body>
+
+    <h1>Wellbeing Records</h1>
+
+    {% if records %}
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Date</th>
+            <th>Sleep Hours</th>
+            <th>Stress</th>
+            <th>Mood</th>
+            <th>Wellbeing Score</th>
+        </tr>
+
+        {% for record in records %}
+        <tr>
+            <td>{{ record[0] }}</td>
+            <td>{{ record[1] }}</td>
+            <td>{{ record[2] }}</td>
+            <td>{{ record[3] }}</td>
+            <td>{{ record[4] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p>No wellbeing records found.</p>
+    {% endif %}
+
+    <br>
+    <a href="/">Back to Home</a>
+
+</body>
+</html>

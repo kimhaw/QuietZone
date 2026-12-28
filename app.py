@@ -113,6 +113,27 @@ def delete_record(id):
     return redirect(url_for("show_records"))
 
 
+# View Wellbeing records
+@app.route("/wellbeing")
+def show_wellbeing():
+    conn = sqlite3.connect("quietzone_wellbeing.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT time_logged, sleep_hours, stress, mood, score
+        FROM checkins
+        ORDER BY id DESC
+    """)
+
+    records = cursor.fetchall()
+    conn.close()
+
+    return render_template(
+        "wellbeing_records.html",
+        records=records
+    )
+
+
 # Show Calculator page
 @app.route("/calculator")
 def calculator():
