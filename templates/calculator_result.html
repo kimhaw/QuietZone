@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Calculator Result</title>
+</head>
+<body>
+
+    <h1>Target Grade Calculator Result</h1>
+
+    <h3>Your Assessment Scores:</h3>
+
+    <p>Quiz: {{ quiz_score }} / {{ quiz_weightage }}</p>
+
+    <p>Test: {{ test_score }} / {{ test_weightage }}</p>
+
+    <p>Assignment: {{ assignment_score }} / {{ assignment_weightage }}</p>
+
+    <p>Final Exam Weightage: {{ final_weightage }}</p>
+
+    <hr>
+
+    <h3>Your Target Grade:</h3>
+    <h2>{{ target_grade }}</h2>
+
+    <h3>Minimum Overall Marks:</h3>
+    <p>{{ target_marks }}</p>
+
+    <h3>Required Final Exam Score:</h3>
+    <h2>{{ required_score }} / {{ final_weightage }}</h2>
+
+    <p>
+        This is the score you need in your Final Exam
+        to achieve your target grade.
+    </p>
+
+    <br>
+
+    <a href="/calculator">Back to Calculator</a>
+
+</body>
+</html>
