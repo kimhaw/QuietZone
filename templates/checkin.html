@@ -3,89 +3,133 @@
 <head>
     <meta charset="UTF-8">
     <title>QuietZone - Wellbeing Check-In</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-    <h1>QuietZone Wellbeing Check-In</h1>
-    {% if error %}
-    <p><strong>Error:</strong> {{ error }}</p>
-    {% endif %}
-
-    <form action="/checkin" method="POST">
-        <p>
-            <label for="sleep_hours">Sleep Hours (last 24 hours):</label><br>
-            <input type="number" id="sleep_hours" name="sleep_hours" step="0.5" min="0" max="24" required>
-        </p>
-
-        <p>
-            <label for="stress">Stress Level (1 = Very Low, 5 = Very High):</label><br>
-            <select id="stress" name="stress">
-                <option value="1">1 - Very Low</option>
-                <option value="2">2 - Low</option>
-                <option value="3" selected>3 - Moderate</option>
-                <option value="4">4 - High</option>
-                <option value="5">5 - Very High</option>
-            </select>
-        </p>
-
-        <p>
-            <label for="mood">Mood / Workload Balance (1 = Very Poor, 5 = Great):</label><br>
-            <select id="mood" name="mood">
-                <option value="1">1 - Very Poor</option>
-                <option value="2">2 - Poor</option>
-                <option value="3" selected>3 - Okay</option>
-                <option value="4">4 - Good</option>
-                <option value="5">5 - Great</option>
-            </select>
-        </p>
-
-        <button type="submit">Submit Check-In</button>
-    </form>
-
-    <h3>7-Day Wellbeing Progress</h3>
-    <div style="display: flex; align-items: flex-end; gap: 12px; height: 180px; padding: 12px; border: 1px solid #ccc;">
-        {% for label, score in weekly_bars %}
-        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end;">
-            <span style="font-size: 12px;">{{ score }}</span>
-            <div style="width: 100%; height: {{ score }}%; min-height: 2px; background: #4a90e2;"></div>
-            <span style="font-size: 12px; margin-top: 6px;">{{ label }}</span>
+    <div class="container">
+        <div class="page-header">
+            <h1>QuietZone Wellbeing Check-In</h1>
+            <p class="subtitle">Daily sleep, stress, and mood tracking</p>
         </div>
-        {% endfor %}
-    </div>
 
-    <h2>Recent Check-In History</h2>
-    {% if history %}
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr>
-                <th>Time</th>
-                <th>Sleep (hrs)</th>
-                <th>Stress</th>
-                <th>Mood</th>
-                <th>Score</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for row in history %}
-            <tr>
-                <td>{{ row[0] }}</td>
-                <td>{{ row[1] }}</td>
-                <td>{{ row[2] }}</td>
-                <td>{{ row[3] }}</td>
-                <td>{{ row[4] }}</td>
-                <td>
-                    <form action="/delete/{{ row[5] }}" method="POST">
-                        <button type="submit">Delete</button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p>No check-ins recorded yet.</p>
-    {% endif %}
+        {% if error %}
+        <div class="error-box">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="top-grid">
+            <div class="card">
+                <h2>Daily Check-In</h2>
+                <form action="/checkin" method="POST">
+                    <p>
+                        <label for="sleep_hours">Sleep Hours (last 24 hours)</label><br>
+                        <input type="number" id="sleep_hours" name="sleep_hours" step="0.5" min="0" max="24" required>
+                    </p>
+
+                    <p>
+                        <label for="stress">Stress Level (1 = Very Low, 5 = Very High)</label><br>
+                        <select id="stress" name="stress">
+                            <option value="1">1 - Very Low</option>
+                            <option value="2">2 - Low</option>
+                            <option value="3" selected>3 - Moderate</option>
+                            <option value="4">4 - High</option>
+                            <option value="5">5 - Very High</option>
+                        </select>
+                    </p>
+
+                    <p>
+                        <label for="mood">Mood / Workload Balance (1 = Very Poor, 5 = Great)</label><br>
+                        <select id="mood" name="mood">
+                            <option value="1">1 - Very Poor</option>
+                            <option value="2">2 - Poor</option>
+                            <option value="3" selected>3 - Okay</option>
+                            <option value="4">4 - Good</option>
+                            <option value="5">5 - Great</option>
+                        </select>
+                    </p>
+
+                    <button type="submit" class="btn-submit">Submit Check-In</button>
+                </form>
+            </div>
+
+            <div class="card ring-section">
+                <h3>Latest Wellbeing Score</h3>
+                {% if latest_score >= 75 %}
+                    {% set ring_color = "#2e9e5b" %}
+                    {% set status_text = "Steady" %}
+                    {% set ring_note = "Balanced recovery and workload." %}
+                {% elif latest_score >= 50 %}
+                    {% set ring_color = "#e09f1f" %}
+                    {% set status_text = "Moderate" %}
+                    {% set ring_note = "Watch sleep and stress levels." %}
+                {% else %}
+                    {% set ring_color = "#d64545" %}
+                    {% set status_text = "Needs Rest" %}
+                    {% set ring_note = "Prioritize downtime today." %}
+                {% endif %}
+
+                <div class="score-ring" style="background: conic-gradient({{ ring_color }} {{ latest_score }}%, #e6eef8 0);">
+                    <div class="score-ring-inner">
+                        {{ latest_score }}%
+                    </div>
+                </div>
+
+                <span class="status-badge">{{ status_text }}</span>
+                <p class="ring-note">{{ ring_note }}</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>7-Day Wellbeing Progress</h3>
+            <div class="bar-chart">
+                {% for label, score in weekly_bars %}
+                <div class="bar-item">
+                    <span class="bar-score">{{ score }}</span>
+                    <div class="bar-fill" style="height: {{ score }}%;"></div>
+                    <span class="bar-label">{{ label }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Recent Check-In History</h2>
+            {% if history %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Sleep (hrs)</th>
+                        <th>Stress</th>
+                        <th>Mood</th>
+                        <th>Score</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in history %}
+                    <tr>
+                        <td>{{ row[0] }}</td>
+                        <td>{{ row[1] }}</td>
+                        <td>{{ row[2] }}</td>
+                        <td>{{ row[3] }}</td>
+                        <td>{{ row[4] }}</td>
+                        <td>
+                            <form action="/delete/{{ row[5] }}" method="POST">
+                                <button type="submit" class="btn-delete">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No check-ins recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
 
 </body>
 </html>
