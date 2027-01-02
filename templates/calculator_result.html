@@ -7,35 +7,40 @@
 
     <h1>Target Grade Calculator Result</h1>
 
-    <h3>Your Assessment Scores:</h3>
+    <h3>Your Assessment Results:</h3>
 
-    <p>Quiz: {{ quiz_score }} / {{ quiz_weightage }}</p>
+    {% for assessment in assessment_records %}
+        <p>
+            {{ assessment.name }}:
+            {{ assessment.score }} / {{ assessment.weightage }}
+        </p>
+    {% endfor %}
 
-    <p>Test: {{ test_score }} / {{ test_weightage }}</p>
+    <h3>Selected Final Assessment:</h3>
+    <p>{{ final_assessment_type }}</p>
 
-    <p>Assignment: {{ assignment_score }} / {{ assignment_weightage }}</p>
+    <h3>Target Grade:</h3>
+    <p>{{ target_grade }} ({{ target_marks }}%)</p>
 
-    <p>Final Exam Weightage: {{ final_weightage }}</p>
+    <h3>Current Total Score:</h3>
+    <p>{{ current_score }}</p>
 
-    <hr>
-
-    <h3>Your Target Grade:</h3>
-    <h2>{{ target_grade }}</h2>
-
-    <h3>Minimum Overall Marks:</h3>
-    <p>{{ target_marks }}</p>
-
-    <h3>Required Final Exam Score:</h3>
+    <h3>Required Final Assessment Score:</h3>
     <h2>{{ required_score }} / {{ final_weightage }}</h2>
 
     <p>
-        This is the score you need in your Final Exam
+        You need to score {{ required_score }} marks
+        in your {{ final_assessment_type }}
         to achieve your target grade.
     </p>
 
     <br>
 
     <a href="/calculator">Back to Calculator</a>
+
+    <br><br>
+
+    <a href="/">Back to Home</a>
 
 </body>
 </html>

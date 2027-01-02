@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for
 import sqlite3
+
 app = Flask(__name__)
 
 
@@ -140,55 +141,102 @@ def calculator():
     return render_template("calculator.html")
 
 
-# Calculate required Final Exam score based on Target Grade
+# Calculate required Final Assessment score
 @app.route("/calculate", methods=["POST"])
 def calculate():
 
-    # Get optional Quiz information
-    quiz_score_text = request.form.get("quiz_score", "").strip()
-    quiz_weightage_text = request.form.get("quiz_weightage", "").strip()
+    # Optional assessments
+    assessment_types = [
+        "quiz",
+        "test",
+        "assignment"
+    ]
 
-    # Get optional Test information
-    test_score_text = request.form.get("test_score", "").strip()
-    test_weightage_text = request.form.get("test_weightage", "").strip()
+    current_score = 0
+    total_weightage = 0
+    assessment_records = []
 
-    # Get optional Assignment information
-    assignment_score_text = request.form.get("assignment_score", "").strip()
-    assignment_weightage_text = request.form.get("assignment_weightage", "").strip()
+    # Get optional assessment information
+    for assessment in assessment_types:
 
-    # Check Quiz information
-    if quiz_score_text == "" and quiz_weightage_text == "":
-        quiz_score = 0
-        quiz_weightage = 0
-    elif quiz_score_text == "" or quiz_weightage_text == "":
-        return "Please enter both Quiz score and weightage."
-    else:
-        quiz_score = float(quiz_score_text)
-        quiz_weightage = float(quiz_weightage_text)
+        score_text = request.form.get(
+            assessment + "_score", ""
+        ).strip()
 
-    # Check Test information
-    if test_score_text == "" and test_weightage_text == "":
-        test_score = 0
-        test_weightage = 0
-    elif test_score_text == "" or test_weightage_text == "":
-        return "Please enter both Test score and weightage."
-    else:
-        test_score = float(test_score_text)
-        test_weightage = float(test_weightage_text)
+        weightage_text = request.form.get(
+            assessment + "_weightage", ""
+        ).strip()
 
-    # Check Assignment information
-    if assignment_score_text == "" and assignment_weightage_text == "":
-        assignment_score = 0
-        assignment_weightage = 0
-    elif assignment_score_text == "" or assignment_weightage_text == "":
-        return "Please enter both Assignment score and weightage."
-    else:
-        assignment_score = float(assignment_score_text)
-        assignment_weightage = float(assignment_weightage_text)
+        # Ignore empty assessments
+        if score_text == "" and weightage_text == "":
+            continue
 
-    # Get Final Exam weightage and Target Grade
-    final_weightage = float(request.form["final_weightage"])
+        # Check if both fields are entered
+        if score_text == "" or weightage_text == "":
+            return "Please enter both score and weightage."
+
+        try:
+            score = float(score_text)
+            weightage = float(weightage_text)
+        except ValueError:
+            return "Error: Please enter valid numbers."
+
+        # Check score and weightage
+        if score < 0 or weightage <= 0:
+            return "Error: Score and weightage must be valid."
+
+        if score > weightage:
+            return "Error: Score cannot exceed its weightage."
+
+        if weightage > 100:
+            return "Error: Weightage cannot exceed 100%."
+
+        current_score += score
+        total_weightage += weightage
+
+        # Save assessment information for result page
+        assessment_records.append({
+            "name": assessment.capitalize(),
+            "score": score,
+            "weightage": weightage
+        })
+
+    # Get Final Assessment information
+    final_assessment_type = request.form.get(
+        "final_assessment_type"
+    )
+
+    final_weightage_text = request.form.get(
+        "final_weightage", ""
+    ).strip()
+
     target_grade = request.form.get("target_grade")
+
+    # Check Final Assessment
+    if not final_assessment_type:
+        return "Please select a Final Assessment."
+
+    if final_weightage_text == "":
+        return "Please enter Final Assessment weightage."
+
+    try:
+        final_weightage = float(final_weightage_text)
+    except ValueError:
+        return "Error: Please enter a valid Final Assessment weightage."
+
+    if final_weightage <= 0 or final_weightage > 100:
+        return "Error: Final Assessment weightage must be between 0 and 100."
+
+    # Check Final Assessment selection
+    valid_assessments = [
+        "Final Exam",
+        "Assignment",
+        "Coursework",
+        "Other Assessment"
+    ]
+
+    if final_assessment_type not in valid_assessments:
+        return "Please select a valid Final Assessment."
 
     # MMU Grade minimum marks
     grade_marks = {
@@ -211,45 +259,13 @@ def calculate():
 
     target_marks = grade_marks[target_grade]
 
-    # Check scores
-    if quiz_score < 0 or quiz_score > quiz_weightage:
-        return "Error: Quiz score cannot exceed its weightage."
-
-    if test_score < 0 or test_score > test_weightage:
-        return "Error: Test score cannot exceed its weightage."
-
-    if assignment_score < 0 or assignment_score > assignment_weightage:
-        return "Error: Assignment score cannot exceed its weightage."
-
-    # Check weightages
-    weightages = [
-        quiz_weightage,
-        test_weightage,
-        assignment_weightage,
-        final_weightage
-    ]
-
-    for weightage in weightages:
-        if weightage < 0 or weightage > 100:
-            return "Error: Weightages must be between 0 and 100."
-
-    if final_weightage <= 0:
-        return "Error: Final Exam weightage must be greater than 0."
-
     # Check total weightage
-    total_weightage = sum(weightages)
+    total_weightage += final_weightage
 
     if abs(total_weightage - 100) > 0.01:
         return "Error: Total weightage must equal 100%."
 
-    # Calculate current score
-    current_score = (
-        quiz_score +
-        test_score +
-        assignment_score
-    )
-
-    # Calculate required Final Exam score
+    # Calculate required Final Assessment score
     required_score = target_marks - current_score
 
     # Check if Target Grade is achievable
@@ -259,21 +275,17 @@ def calculate():
     if required_score < 0:
         required_score = 0
 
+    # Display calculation result
     return render_template(
-    "calculator_result.html",
-    quiz_score=quiz_score,
-    quiz_weightage=quiz_weightage,
-    test_score=test_score,
-    test_weightage=test_weightage,
-    assignment_score=assignment_score,
-    assignment_weightage=assignment_weightage,
-    required_score=round(required_score, 2),
-    target_grade=target_grade,
-    target_marks=target_marks,
-    final_weightage=final_weightage
-)
-
+        "calculator_result.html",
+        assessment_records=assessment_records,
+        final_assessment_type=final_assessment_type,
+        required_score=round(required_score, 2),
+        final_weightage=final_weightage,
+        target_grade=target_grade,
+        target_marks=target_marks,
+        current_score=round(current_score, 2)
+    )
 
 if __name__ == "__main__":
     app.run(debug=True, port=5001)
-
